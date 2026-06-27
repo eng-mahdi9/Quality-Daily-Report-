@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QA Daily">
+<meta name="theme-color" content="#0f2137">
+<title>QA Daily Report — Al-Karrar Engineering</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--n:#0f2137;--n2:#1a3a5c;--n3:#2e5f99;--ic:#f4f7fc;--ic2:#e8f0f9;--ink:#0d1b2a;--i2:#3a5068;--i3:#6b8aaa;--ln:#d0dded;--r:12px;--rs:8px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#eef2f8;min-height:100vh}
+.shell{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+/* TOP BAR */
+.topbar{background:var(--n);padding:16px 14px 0;position:sticky;top:0;z-index:100;padding-top:max(16px,env(safe-area-inset-top))}
+.tr{display:flex;align-items:center;gap:10px}
+.ti{width:36px;height:36px;border-radius:9px;background:var(--n3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ti svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tt h1{font-size:15px;font-weight:700;color:#fff}
+.tt p{font-size:10px;color:rgba(255,255,255,.45);margin-top:1px}
+.td{margin-left:auto;text-align:right}
+.td .dd{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.td .dm{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+.stabs{display:flex;gap:5px;padding:12px 0 14px}
+.stab{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.15);cursor:pointer;transition:background .2s}
+.stab.on{background:var(--n3)}.stab.dn{background:rgba(255,255,255,.4)}
+/* CONTENT */
+.cnt{flex:1;padding:13px 11px 32px}
+.scr{display:none}.scr.on{display:block}
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);border:.5px solid var(--ln);margin-bottom:11px;overflow:hidden}
+.ch{padding:11px 14px 10px;border-bottom:.5px solid var(--ln);display:flex;align-items:center;gap:8px}
+.chi{width:28px;height:28px;border-radius:7px;background:var(--ic2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chi svg{width:14px;height:14px;stroke:var(--n2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ch h2{font-size:11px;font-weight:700;color:var(--n2);text-transform:uppercase;letter-spacing:.7px}
+.cb{padding:13px 14px 10px}
+/* FIELDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.f{margin-bottom:9px}.f:last-child{margin-bottom:1px}
+.f label{display:block;font-size:11px;font-weight:600;color:var(--i3);margin-bottom:4px}
+.f label .r{color:#c0392b}
+.f input,.f select,.f textarea{width:100%;padding:9px 11px;border:1.5px solid var(--ln);border-radius:var(--rs);font-size:13px;color:var(--ink);background:var(--ic);font-family:inherit;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--n3);background:#fff}
+.f textarea{resize:none;line-height:1.55}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b8aaa' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+/* ACTIVITY BLOCKS */
+.ab{border:1.5px solid var(--ln);border-radius:var(--rs);margin-bottom:9px;overflow:hidden}
+.ah{background:var(--ic);padding:8px 11px;display:flex;align-items:center;justify-content:space-between}
+.an{font-size:11px;font-weight:700;color:var(--n2)}
+.abg{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;background:#e2e8f0;color:#4a6278;transition:all .2s}
+.ar{background:none;border:none;font-size:11px;color:#b91c1c;cursor:pointer;font-weight:600;padding:2px 6px;font-family:inherit}
+.abody{padding:11px}
+.addbtn{width:100%;padding:9px;background:none;border:1.5px dashed var(--n3);border-radius:var(--rs);color:var(--n3);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:3px}
+/* PHOTO ZONE */
+.pzone{border:1.5px dashed var(--n3);border-radius:var(--rs);padding:20px 12px;text-align:center;cursor:pointer;background:var(--ic);display:block}
+.pzone svg{width:30px;height:30px;stroke:var(--n3);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 7px}
+.pzone p{font-size:12px;color:var(--i3)}.pzone small{font-size:10px;color:var(--n3);margin-top:3px;display:block}
+input[type=file]{display:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.tw{position:relative;width:68px;height:68px}
+.tw img{width:68px;height:68px;object-fit:cover;border-radius:7px;border:.5px solid var(--ln)}
+.tw .trm{position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:50%;background:#b91c1c;color:#fff;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center}
+.pcnt{font-size:11px;color:var(--n3);font-weight:600;margin-top:8px}
+/* NAV */
+.nav{display:flex;gap:9px;margin-top:4px}
+.bk{flex:1;padding:13px;background:#fff;border:1.5px solid var(--ln);border-radius:var(--rs);font-size:13px;font-weight:700;color:var(--i2);cursor:pointer;font-family:inherit}
+.nx{flex:2;padding:13px;background:var(--n2);border:none;border-radius:var(--rs);font-size:13px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+/* SEND SECTION */
+.sbox{background:var(--n);border-radius:var(--r);padding:18px 14px;margin-bottom:11px}
+.sbox-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:2px}
+.sbox-sub{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:14px}
+/* Primary submit button */
+.btn-sub{width:100%;padding:16px;background:#1a7a4a;border:none;border-radius:var(--rs);font-size:15px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:10px;transition:background .15s}
+.btn-sub:active{background:#145e38}
+.btn-sub.busy{opacity:.6;pointer-events:none}
+.btn-sub svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+/* WhatsApp button */
+.btn-wa{width:100%;padding:13px;background:#25d366;border:none;border-radius:var(--rs);font-size:13px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;-webkit-appearance:none}
+.btn-wa:active{opacity:.85}
+.btn-wa svg{width:18px;height:18px;flex-shrink:0}
+/* Status */
+.sstatus{min-height:18px;font-size:11px;text-align:center;margin-top:9px;color:rgba(255,255,255,.6);line-height:1.4}
+/* SUMMARY */
+.srw{display:flex;align-items:flex-start;padding:8px 0;border-bottom:.5px solid var(--ln);font-size:12px;gap:9px}
+.srw:last-child{border-bottom:none}
+.srl{color:var(--i3);min-width:92px;font-size:11px;font-weight:600;flex-shrink:0;padding-top:1px}
+.srv{color:var(--ink);flex:1;line-height:1.5}
+.asr{padding:8px 0;border-bottom:.5px solid var(--ln)}.asr:last-child{border-bottom:none}
+.asrh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;font-weight:700;color:var(--n2);margin-bottom:3px}
+.asrn{font-size:11px;color:var(--i3);line-height:1.4}
+.sbadge{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;flex-shrink:0}
+.pgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pgrid img{width:60px;height:60px;object-fit:cover;border-radius:6px;border:.5px solid var(--ln)}
+/* TOAST */
+.toast{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;font-size:12px;font-weight:600;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a7a4a}.toast.er{background:#b91c1c}.toast.nfo{background:var(--n2)}
+/* PDF button */
+.btn-pdf{width:100%;padding:13px;margin-top:9px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:var(--rs);font-size:13px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pdf:active{background:rgba(255,255,255,.2)}
+.btn-pdf svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.pdf-hint{font-size:10px;color:rgba(255,255,255,.4);text-align:center;margin-top:6px;line-height:1.4}
+/* PDF page styles */
+@media print{
+  body{background:#fff!important;margin:0;padding:0}
+  .shell,.topbar,.stabs,.cnt,.toast{display:none!important}
+  #PDFWRAP{display:block!important}
+}
+#PDFWRAP{display:none;font-family:Arial,Helvetica,sans-serif;max-width:720px;margin:0 auto;padding:20px}
+.pdoc{background:#fff;border-radius:0}
+.ph{background:#0f2137;color:#fff;padding:24px 28px}
+.ph.urg{background:#7f1d1d}
+.ph-warn{background:#fde8e8;color:#b91c1c;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:12px}
+.ph h1{font-size:20px;font-weight:700;margin:0 0 6px}
+.ph-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}
+.ph-meta span{font-size:12px;color:rgba(255,255,255,.65)}
+.ph-meta strong{color:#fff}
+.pm{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e0e8f0;border-top:none}
+.pm-r{display:contents}
+.pm-r .lbl{padding:8px 14px;background:#f4f7fc;font-size:11px;font-weight:700;color:#6b8aaa;border-bottom:1px solid #e0e8f0;border-right:1px solid #e0e8f0}
+.pm-r .val{padding:8px 14px;font-size:12px;font-weight:700;color:#0d1b2a;border-bottom:1px solid #e0e8f0}
+.psec{padding:18px 20px;border:1px solid #e0e8f0;border-top:none}
+.psec h3{font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.7px;padding-bottom:7px;border-bottom:2px solid #1a3a5c;margin-bottom:12px}
+.pact{border:1px solid #e0e8f0;border-radius:6px;margin-bottom:8px;overflow:hidden}
+.pact-h{background:#eef4fb;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.pact-h span:first-child{font-size:12px;font-weight:700;color:#1a3a5c}
+.pact-badge{font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px}
+.pact-body{padding:8px 12px;font-size:12px;color:#1a2d3e;line-height:1.5}
+.pact-note{font-size:11px;color:#6b8aaa;margin-top:3px}
+.pgal{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pgal img{width:90px;height:90px;object-fit:cover;border-radius:6px;border:1px solid #e0e8f0}
+.pfooter{padding:12px 20px;background:#f4f7fc;border:1px solid #e0e8f0;border-top:none;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8aa8c0}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <div class="tr">
+    <div class="ti"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div class="tt"><h1>Daily QA/QC Report</h1><p>Al-Karrar Engineering &nbsp;|&nbsp; ROO</p></div>
+    <div class="td"><div class="dd" id="DD"></div><div class="dm" id="DM"></div></div>
+  </div>
+  <div class="stabs">
+    <div class="stab on" id="T0"></div>
+    <div class="stab" id="T1"></div>
+    <div class="stab" id="T2"></div>
+    <div class="stab" id="T3"></div>
+  </div>
+</div>
+<div class="cnt">
+
+<!-- S0: Project Info -->
+<div class="scr on" id="S0">
+  <div class="card">
+    <div class="ch"><div class="chi"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><h2>Project Information</h2></div>
+    <div class="cb">
+      <div class="g2">
+        <div class="f"><label>Project Name <span class="r">*</span></label><input type="text" id="FP" placeholder="MOC-000" autocomplete="off"></div>
+        <div class="f"><label>Client</label><input type="text" id="FC" placeholder="ROO" autocomplete="off"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Location / site <span class="r">*</span></label><input type="text" id="FL" placeholder="DS-00 / Area 5" autocomplete="off"></div>
+        <div class="f"><label>Report no.</label><input type="text" id="FR" placeholder="Auto-generated" autocomplete="off" readonly style="color:var(--i3)"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Inspector name <span class="r">*</span></label><input type="text" id="FI" placeholder="Full name" autocomplete="off"></div>
+        <div class="f"><label>Date <span class="r">*</span></label><input type="date" id="FD"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button class="nx" id="BN0">Activities &#8594;</button></div>
+</div>
+
+<!-- S1: Activities -->
+<div class="scr" id="S1">
+  <div class="card">
+    <div class="ch"><div class="chi"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><h2>QA/QC Activities</h2></div>
+    <div class="cb"><div id="AL"></div><button class="addbtn" id="BADD">+ Add activity</button></div>
+  </div>
+  <div class="nav"><button class="bk" id="BB1">&#8592;</button><button class="nx" id="BN1">Next day plan &#8594;</button></div>
+</div>
+
+<!-- S2: Next Day + Photos -->
+<div class="scr" id="S2">
+  <div class="card">
+    <div class="ch"><div class="chi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h2>Next Day Plan</h2></div>
+    <div class="cb"><div class="f"><label>Planned activities <span class="r">*</span></label><textarea id="FN" rows="5" placeholder="1. Witness hydro test&#10;2. Follow-up NCR-005&#10;3. RT film review"></textarea></div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="chi"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div><h2>Site Photos</h2></div>
+    <div class="cb">
+      <label class="pzone" for="PF">
+        <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+        <p>Tap to take photo or select from gallery</p><small>Multiple photos supported</small>
+      </label>
+      <input type="file" id="PF" accept="image/*" multiple>
+      <div class="thumbs" id="TH"></div>
+      <div class="pcnt" id="PC"></div>
+    </div>
+  </div>
+  <div class="nav"><button class="bk" id="BB2">&#8592;</button><button class="nx" id="BN2">Review &#8594;</button></div>
+</div>
+
+<!-- S3: Review + Send -->
+<div class="scr" id="S3">
+  <div class="card">
+    <div class="ch"><div class="chi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h2>Report Summary</h2></div>
+    <div class="cb" id="SUM"></div>
+  </div>
+  <div class="sbox">
+    <div class="sbox-title">Send Report</div>
+    <div class="sbox-sub">Saves to database &amp; sends professional HTML report to Team Leader automatically</div>
+    <button class="btn-sub" id="BSUB">
+      <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      Submit &amp; Send Report
+    </button>
+    <a class="btn-wa" id="BWA" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.058 2.285 7.034L.789 23.539l4.63-1.473A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.214-3.714 1.182 1.247-3.605-.235-.371A9.818 9.818 0 0112 2.182c5.424 0 9.818 4.394 9.818 9.818S17.424 21.818 12 21.818z"/></svg>
+      Share via WhatsApp
+    </a>
+    <button class="btn-pdf" id="BPDF">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Save PDF &rarr; Send via WhatsApp
+    </button>
+    <div class="pdf-hint">Tap to generate PDF &rarr; then share it from your files app via WhatsApp</div>
+    <div class="sstatus" id="SS"></div>
+  </div>
+  <div class="nav">
+    <button class="bk" id="BB3">&#8592; Edit</button>
+    <button class="nx" id="BNEW" style="background:#1a7a4a">New Report</button>
+  </div>
+</div>
+
+</div></div>
+<div id="PDFWRAP"></div>
+<div class="toast" id="TOAST"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ════ CONFIG ═══════════════════════════════════════════
+var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxZjeeaUu5JCEarwEYruoZt1PL83NZxqLIWMEYltaaHH3cByhKUqy8a7AeJLyjAp_nc/exec';
+// ═══════════════════════════════════════════════════════
+
+var SC={Accepted:['#e6f4ed','#1a7a4a'],Rejected:['#fde8e8','#b91c1c'],
+        Hold:['#fef3e2','#92600a'],Pending:['#e3effe','#0c5fa8'],Observation:['#ede9fe','#5b21b6']};
+var actN=0, photos=[];
+
+// Init
+var now=new Date();
+document.getElementById('DD').textContent=now.getDate();
+document.getElementById('DM').textContent=now.toLocaleString('en',{month:'short'}).toUpperCase()+' '+now.getFullYear();
+document.getElementById('FD').valueAsDate=now;
+
+// Nav
+function goTo(n){
+  for(var i=0;i<4;i++){
+    document.getElementById('S'+i).classList.toggle('on',i===n);
+    var t=document.getElementById('T'+i);
+    t.className='stab'+(i===n?' on':i<n?' dn':'');
+  }
+  if(n===3) buildSummary();
+  saveDraft();
+}
+function chk(from){
+  if(from===0){
+    if(!v('FP')){toast('Project Name is required','er');return false;}
+    if(!v('FL')){toast('Location / Site is required','er');return false;}
+    if(!v('FI')){toast('Inspector Name is required','er');return false;}
+    if(!v('FD')){toast('Date is required','er');return false;}
+  }
+  if(from===2&&!v('FN')){toast('Next Day Plan is required','er');return false;}
+  return true;
+}
+
+// Buttons
+document.getElementById('T0').onclick=function(){goTo(0);};
+document.getElementById('T1').onclick=function(){goTo(1);};
+document.getElementById('T2').onclick=function(){goTo(2);};
+document.getElementById('T3').onclick=function(){goTo(3);};
+document.getElementById('BN0').onclick=function(){if(chk(0))goTo(1);};
+document.getElementById('BB1').onclick=function(){goTo(0);};
+document.getElementById('BN1').onclick=function(){goTo(2);};
+document.getElementById('BB2').onclick=function(){goTo(1);};
+document.getElementById('BN2').onclick=function(){if(chk(2))goTo(3);};
+document.getElementById('BB3').onclick=function(){goTo(2);};
+document.getElementById('BADD').onclick=addAct;
+document.getElementById('PF').onchange=handlePhotos;
+document.getElementById('BSUB').onclick=submitReport;
+document.getElementById('BNEW').onclick=resetForm;
+document.getElementById('BPDF').onclick=savePDF;
+
+// Activities
+function addAct(){
+  actN++;
+  var id=actN;
+  var div=document.createElement('div');
+  div.className='ab'; div.id='ACT'+id;
+  div.innerHTML=
+    '<div class="ah"><span class="an">Activity '+id+'</span>'+
+    '<span class="abg" id="BG'+id+'">No status</span>'+
+    '<button class="ar" type="button" id="RM'+id+'">&#x2715; Remove</button></div>'+
+    '<div class="abody">'+
+    '<div class="f"><label>Description / work performed</label>'+
+    '<textarea rows="2" id="AD'+id+'" placeholder="What was inspected or tested today?"></textarea></div>'+
+    '<div class="f"><label>Punch / Notes / NCR ref.</label>'+
+    '<textarea rows="2" id="AN'+id+'" placeholder="Findings, NCR number, remarks..."></textarea></div>'+
+    '<div class="f"><label>Status</label>'+
+    '<select id="AS'+id+'"><option value="">&#8212; Select &#8212;</option>'+
+    '<option>Accepted</option><option>Rejected</option>'+
+    '<option>Hold</option><option>Pending</option><option>Observation</option>'+
+    '</select></div></div>';
+  document.getElementById('AL').appendChild(div);
+  (function(i){
+    document.getElementById('RM'+i).onclick=function(){
+      var el=document.getElementById('ACT'+i);if(el){el.remove();saveDraft();}
+    };
+    document.getElementById('AS'+i).onchange=function(){
+      var val=this.value,bg=document.getElementById('BG'+i);if(!bg)return;
+      if(val&&SC[val]){bg.style.background=SC[val][0];bg.style.color=SC[val][1];bg.textContent=val;}
+      else{bg.style.background='#e2e8f0';bg.style.color='#4a6278';bg.textContent='No status';}
+    };
+  })(id);
+}
+
+function getActs(){
+  var out=[],blocks=document.querySelectorAll('.ab');
+  for(var i=0;i<blocks.length;i++){
+    var id=blocks[i].id.replace('ACT','');
+    var desc=(document.getElementById('AD'+id)||{value:''}).value.trim();
+    var note=(document.getElementById('AN'+id)||{value:''}).value.trim();
+    var stat=(document.getElementById('AS'+id)||{value:''}).value;
+    if(desc) out.push({desc:desc,note:note,stat:stat});
+  }
+  return out;
+}
+
+// Photos
+function handlePhotos(e){
+  var files=e.target.files;
+  for(var i=0;i<files.length;i++){
+    (function(file){
+      // Compress image before storing
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        var img=new Image();
+        img.onload=function(){
+          var canvas=document.createElement('canvas');
+          // Max 1200px width/height, keep aspect ratio
+          var MAX=800;
+          var w=img.width, h=img.height;
+          if(w>h){ if(w>MAX){h=Math.round(h*MAX/w);w=MAX;} }
+          else { if(h>MAX){w=Math.round(w*MAX/h);h=MAX;} }
+          canvas.width=w; canvas.height=h;
+          var ctx=canvas.getContext('2d');
+          ctx.drawImage(img,0,0,w,h);
+          // Compress to JPEG quality 0.60 — keeps good quality, ~80KB per photo
+          var compressed=canvas.toDataURL('image/jpeg',0.60);
+          var sizeKB=Math.round(compressed.length*0.75/1024);
+          photos.push({name:file.name.replace(/\.[^.]+$/,'.jpg'), src:compressed, sizeKB:sizeKB});
+          renderThumbs();
+        };
+        img.src=ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    })(files[i]);
+  }
+  e.target.value='';
+}
+function renderThumbs(){
+  var w=document.getElementById('TH');w.innerHTML='';
+  for(var i=0;i<photos.length;i++){
+    (function(idx,p){
+      var d=document.createElement('div');d.className='tw';
+      var img=document.createElement('img');img.src=p.src;img.alt=p.name;
+      var btn=document.createElement('button');btn.className='trm';btn.type='button';btn.textContent='\u2715';
+      btn.onclick=function(){photos.splice(idx,1);renderThumbs();};
+      d.appendChild(img);d.appendChild(btn);w.appendChild(d);
+    })(i,photos[i]);
+  }
+  var totalKB=photos.reduce(function(s,p){return s+(p.sizeKB||0);},0);
+  document.getElementById('PC').textContent=photos.length?photos.length+' photo'+(photos.length>1?'s':'')+' selected ('+
+  (totalKB>1024?(totalKB/1024).toFixed(1)+'MB':totalKB+'KB')+' total)':'';
+}
+
+// Helpers
+function v(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+function fd(){return{project:v('FP'),client:v('FC'),location:v('FL'),reportNo:v('FR'),inspector:v('FI'),date:v('FD'),nextday:v('FN')};}
+
+// Summary
+function buildSummary(){
+  var d=fd(),acts=getActs();
+  var meta=[['Project Name',d.project],['Client',d.client||'&#8212;'],
+            ['Location',d.location],['Report No.','Auto (backend)'],
+            ['Inspector',d.inspector],['Date',d.date]];
+  var h='';
+  for(var i=0;i<meta.length;i++)
+    h+='<div class="srw"><span class="srl">'+meta[i][0]+'</span><span class="srv">'+meta[i][1]+'</span></div>';
+  if(acts.length){
+    h+='<div style="margin:10px 0 5px;font-size:10px;font-weight:700;color:var(--i3);text-transform:uppercase;letter-spacing:.6px">Activities</div>';
+    for(var j=0;j<acts.length;j++){
+      var a=acts[j],sc=SC[a.stat]||['#e2e8f0','#4a6278'];
+      h+='<div class="asr"><div class="asrh"><span>'+(j+1)+'. '+a.desc+'</span>'+
+         '<span class="sbadge" style="background:'+sc[0]+';color:'+sc[1]+'">'+(a.stat||'&#8212;')+'</span></div>'+
+         (a.note?'<div class="asrn">'+a.note+'</div>':'')+
+         '</div>';
+    }
+  }
+  if(d.nextday){
+    h+='<div style="margin:10px 0 5px;font-size:10px;font-weight:700;color:var(--i3);text-transform:uppercase;letter-spacing:.6px">Next Day Plan</div>';
+    h+='<div class="srw"><span class="srv" style="white-space:pre-line">'+d.nextday+'</span></div>';
+  }
+  if(photos.length){
+    h+='<div style="margin:10px 0 5px;font-size:10px;font-weight:700;color:var(--i3);text-transform:uppercase;letter-spacing:.6px">Site Photos ('+photos.length+')</div>';
+    h+='<div class="pgrid">';
+    for(var k=0;k<photos.length;k++) h+='<img src="'+photos[k].src+'" alt="photo">';
+    h+='</div>';
+  }
+  document.getElementById('SUM').innerHTML=h;
+  // Prep WhatsApp
+  buildWALink(d,acts);
+}
+
+// WhatsApp — detailed text report
+function buildWALink(d,acts){
+  var urg=acts.some(function(a){return a.stat==='Rejected'||a.stat==='Hold';});
+  var t='';
+  if(urg) t+='*\u26a0 ACTION REQUIRED*\n\n';
+  t+='*DAILY QA/QC REPORT*\n';
+  t+='*Project:* '+d.project+' | *Client:* '+(d.client||'-')+'\n';
+  t+='*Location:* '+d.location+'\n';
+  t+='*Inspector:* '+d.inspector+' | *Date:* '+d.date+'\n\n';
+  if(acts.length){
+    t+='*ACTIVITIES:*\n';
+    for(var i=0;i<acts.length;i++){
+      var a=acts[i];
+      t+='\n'+(i+1)+'. *'+a.desc+'*';
+      if(a.note) t+='\n   _'+a.note+'_';
+      t+='\n   Status: '+(a.stat||'-')+'\n';
+    }
+  }
+  t+='\n*NEXT DAY PLAN:*\n'+(d.nextday||'-');
+  if(photos.length) t+='\n\n*PHOTOS:* '+photos.length+' photo(s) taken on site';
+  t+='\n\n\u2014 Al-Karrar Engineering / ROO\n_(Full report sent via email)_';
+  document.getElementById('BWA').href='https://wa.me/?text='+encodeURIComponent(t);
+}
+
+// SUBMIT
+function submitReport(){
+  var d=fd(),acts=getActs();
+  if(!d.project||!d.inspector){toast('Complete project info first','er');return;}
+
+  var btn=document.getElementById('BSUB');
+  var ss=document.getElementById('SS');
+  btn.classList.add('busy');
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg> Sending...';
+  ss.textContent='Saving to database and sending report email...';
+  ss.style.color='rgba(255,255,255,.6)';
+
+  if(!BACKEND_URL||BACKEND_URL==='PASTE_YOUR_WEB_APP_URL_HERE'){
+    setTimeout(function(){
+      btn.classList.remove('busy');
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg> Submit &amp; Send Report';
+      ss.style.color='#fde8e8'; ss.textContent='\u26a0 Backend URL not configured — add it to the app file';
+      toast('Add your Web App URL to the app file','er');
+    },800);
+    return;
+  }
+
+  var payload={
+    project:d.project, client:d.client, location:d.location,
+    reportNo:d.reportNo, inspector:d.inspector, date:d.date, nextday:d.nextday,
+    photos:photos.map(function(p){return {name:p.name, src:p.src};}),
+    activities:acts.map(function(a){return{desc:a.desc,notes:a.note,status:a.stat};}),
+    submittedAt:new Date().toISOString()
+  };
+
+  fetch(BACKEND_URL,{method:'POST',body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .then(function(json){
+      btn.classList.remove('busy');
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg> Submit &amp; Send Report';
+      if(json.status==='ok'){
+        ss.style.color='#5DCAA5';
+        ss.textContent='\u2705 Report saved & email sent — Report No: '+json.reportNo;
+        document.getElementById('FR').value=json.reportNo;
+        toast('\u2705 '+json.reportNo+' — sent to Team Leader','ok');
+        localStorage.removeItem('qa_rpt');
+        // Update WA with report number
+        var d2=fd(); var acts2=getActs();
+        buildWALink(d2,acts2);
+      } else {
+        ss.style.color='#fde8e8';
+        ss.textContent='\u26a0 Error: '+(json.message||'Unknown error');
+        toast('Error saving report','er');
+      }
+    })
+    .catch(function(){
+      btn.classList.remove('busy');
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg> Submit &amp; Send Report';
+      ss.style.color='#fde8e8';
+      ss.textContent='\u26a0 No internet connection — use WhatsApp below';
+      toast('No connection — use WhatsApp','er');
+    });
+}
+
+// PDF Generator
+function savePDF(){
+  var d=fd(), acts=getActs();
+  if(!d.project){toast('Fill project info first','er');return;}
+  var ts=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  var rno=document.getElementById('FR').value||'Pending';
+  var SC2={Accepted:['#e6f4ed','#1a7a4a'],Rejected:['#fde8e8','#b91c1c'],
+           Hold:['#fef3e2','#92600a'],Pending:['#e3effe','#0c5fa8'],Observation:['#ede9fe','#5b21b6']};
+  var urg=acts.some(function(a){return a.stat==='Rejected'||a.stat==='Hold';});
+
+  // Build activities HTML
+  var actsHtml='';
+  if(!acts.length){
+    actsHtml='<div class="pact"><div class="pact-body" style="color:#8aa8c0">No activities recorded.</div></div>';
+  } else {
+    for(var j=0;j<acts.length;j++){
+      var a=acts[j], sc=SC2[a.stat]||['#e2e8f0','#4a6278'];
+      actsHtml+=
+        '<div class="pact">'+
+          '<div class="pact-h">'+
+            '<span>'+(j+1)+'. '+a.desc+'</span>'+
+            '<span class="pact-badge" style="background:'+sc[0]+';color:'+sc[1]+'">'+(a.stat||'—')+'</span>'+
+          '</div>'+
+          (a.note?'<div class="pact-body"><div class="pact-note">Notes: '+a.note+'</div></div>':'')+
+        '</div>';
+    }
+  }
+
+  // Photos
+  var photosHtml='';
+  if(photos.length){
+    photosHtml='<div class="psec"><h3>Site Photos ('+photos.length+')</h3><div class="pgal">';
+    for(var k=0;k<photos.length;k++) photosHtml+='<img src="'+photos[k].src+'" alt="photo '+(k+1)+'">';
+    photosHtml+='</div></div>';
+  }
+
+  document.getElementById('PDFWRAP').innerHTML=
+    '<div class="pdoc">'+
+      '<div class="ph'+(urg?' urg':'')+'">'+
+        (urg?'<div class="ph-warn">⚠ ACTION REQUIRED — Hold or Rejected items detected</div>':'')+
+        '<h1>Daily QA/QC Report</h1>'+
+        '<div class="ph-meta">'+
+          '<span>Report: <strong>'+rno+'</strong></span>'+
+          '<span>Date: <strong>'+(d.date||'—')+'</strong></span>'+
+          '<span>Submitted: <strong>'+ts+'</strong></span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="pm">'+
+        '<div class="pm-r"><span class="lbl">Project Name</span><span class="val">'+d.project+'</span></div>'+
+        '<div class="pm-r"><span class="lbl">CLIENT</span><span class="val">'+(d.client||'—')+'</span></div>'+
+        '<div class="pm-r"><span class="lbl">LOCATION</span><span class="val">'+d.location+'</span></div>'+
+        '<div class="pm-r"><span class="lbl">REPORT NO.</span><span class="val">'+rno+'</span></div>'+
+        '<div class="pm-r"><span class="lbl">INSPECTOR</span><span class="val">'+d.inspector+'</span></div>'+
+        '<div class="pm-r"><span class="lbl">DATE</span><span class="val">'+(d.date||'—')+'</span></div>'+
+      '</div>'+
+      '<div class="psec"><h3>QA/QC Activities Performed Today</h3>'+actsHtml+'</div>'+
+      '<div class="psec"><h3>Next Day Plan</h3>'+
+        '<p style="font-size:13px;line-height:1.75;white-space:pre-line;color:#0d1b2a;margin:0">'+(d.nextday||'—')+'</p>'+
+      '</div>'+
+      photosHtml+
+      '<div class="pfooter">'+
+        '<span>Al-Karrar Engineering / Rumaila Operating Organization</span>'+
+        '<span>QA Daily Report System — '+ts+'</span>'+
+      '</div>'+
+    '</div>';
+
+  toast('Opening PDF — save it then share via WhatsApp','nfo');
+  setTimeout(function(){ window.print(); },400);
+}
+
+// Send photos one by one to avoid payload size limit
+function sendPhotosSequentially(reportNo, index, btn, ss) {
+  if(index >= photos.length) {
+    // All photos sent
+    btn.classList.remove('busy');
+    btn.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg> Submit &amp; Send Report';
+    ss.style.color='#5DCAA5';
+    ss.textContent='✅ Report + '+photos.length+' photo(s) sent — '+reportNo;
+    toast('✅ '+reportNo+' — sent to Team Leader','ok');
+    localStorage.removeItem('qa_rpt');
+    buildWALink(fd(),getActs());
+    return;
+  }
+
+  var p=photos[index];
+  ss.textContent='Uploading photo '+(index+1)+' of '+photos.length+'...';
+
+  var photoPayload={
+    action:'addPhoto',
+    reportNo:reportNo,
+    photo:{name:p.name, src:p.src}
+  };
+
+  fetch(BACKEND_URL,{method:'POST',body:JSON.stringify(photoPayload)})
+    .then(function(r){return r.json();})
+    .then(function(json){
+      // Continue with next photo regardless
+      sendPhotosSequentially(reportNo, index+1, btn, ss);
+    })
+    .catch(function(){
+      // Even if one photo fails, continue with next
+      sendPhotosSequentially(reportNo, index+1, btn, ss);
+    });
+}
+
+// Draft
+function saveDraft(){
+  try{
+    var d=fd(),acts=[];
+    var blocks=document.querySelectorAll('.ab');
+    for(var i=0;i<blocks.length;i++){
+      var id=blocks[i].id.replace('ACT','');
+      acts.push({
+        desc:(document.getElementById('AD'+id)||{value:''}).value,
+        note:(document.getElementById('AN'+id)||{value:''}).value,
+        stat:(document.getElementById('AS'+id)||{value:''}).value
+      });
+    }
+    localStorage.setItem('qa_rpt',JSON.stringify({d:d,acts:acts}));
+  }catch(e){}
+}
+function loadDraft(){
+  try{
+    var raw=localStorage.getItem('qa_rpt');if(!raw)return;
+    var obj=JSON.parse(raw),d=obj.d;
+    if(d.project)   document.getElementById('FP').value=d.project;
+    if(d.client)    document.getElementById('FC').value=d.client;
+    if(d.location)  document.getElementById('FL').value=d.location;
+    if(d.inspector) document.getElementById('FI').value=d.inspector;
+    if(d.date)      document.getElementById('FD').value=d.date;
+    if(d.nextday)   document.getElementById('FN').value=d.nextday;
+    if(obj.acts&&obj.acts.length){
+      document.getElementById('AL').innerHTML='';actN=0;
+      for(var i=0;i<obj.acts.length;i++){
+        addAct();var id=actN,a=obj.acts[i];
+        if(document.getElementById('AD'+id)) document.getElementById('AD'+id).value=a.desc||'';
+        if(document.getElementById('AN'+id)) document.getElementById('AN'+id).value=a.note||'';
+        if(document.getElementById('AS'+id)){
+          document.getElementById('AS'+id).value=a.stat||'';
+          document.getElementById('AS'+id).dispatchEvent(new Event('change'));
+        }
+      }
+    }
+  }catch(e){}
+}
+
+function resetForm(){
+  if(!confirm('Start a new report? Current data will be cleared.'))return;
+  localStorage.removeItem('qa_rpt');
+  ['FP','FC','FL','FR','FI','FN'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('FD').valueAsDate=new Date();
+  document.getElementById('AL').innerHTML='';
+  document.getElementById('SS').textContent='';
+  photos=[];actN=0;renderThumbs();
+  addAct();addAct();goTo(0);toast('New report started','ok');
+}
+
+['FP','FC','FL','FI','FD','FN'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('input',saveDraft);
+});
+
+function toast(msg,type){
+  var t=document.getElementById('TOAST');
+  t.textContent=msg;t.className='toast '+type+' show';
+  setTimeout(function(){t.className='toast '+type;},3500);
+}
+
+addAct();addAct();
+loadDraft();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', function(){
+  navigator.serviceWorker.register('service-worker.js');
+ });
+}
+</script>
+</body>
+</html>
